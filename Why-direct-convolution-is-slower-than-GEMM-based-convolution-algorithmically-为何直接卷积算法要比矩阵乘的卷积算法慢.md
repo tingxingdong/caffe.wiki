@@ -1,3 +1,7 @@
+_Tingxing Dong is the original author of this article, please quote when you use it in elsewhere._
+
+===============================================================
+
 We assume readers are already super familiar with the two algorithms of solving convolution in deep learning: `im2col & GEMM vs direct convolution (DC)`. If not, please do a google research first before reading this article. 
 
 Suppose I have a `"filter matrix" of size 3 (RGB channel) * 3 (filter height) * 3 (filter width).`
