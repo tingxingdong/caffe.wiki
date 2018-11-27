@@ -43,22 +43,18 @@ Take a sliding window of size (3 * 3 * 3) from the input image and element-wise 
            data access = 3 * 3 * 3 (input window) + 3 * 3 * 3 (filter) + 1 = 55 words.  
            The CI = ~2
 
-       Generally, the number of filters M > 1. 
-           For each window, FLOPs is 54*M. 
-           data access = 27 (input window) + 27 * M (filters) + M (output) = 27+28M. 
-           Then CI ~= 2*M/M+1 = ~2
+Generally, the number of filters M > 1. There are about N * N such sliding windows. The total flops is `54*M*N*N`, exactly the same as Approach 1. Because, the filters are the same, the data access = `27 * N * N (windows) + 27 * M (filters) + M * N * N (outputs) =  (27+M)*N*N + M*27` the same as Approach 1 and therefore the CI.
 
-There are about N * N such sliding windows performing the exactly same computation. The total flops is `54*M*N*N`, exactly the same as Approach 1. Because, the filters are the same, the data access = `27 * N * N (windows) + 27 * M (filters) + M * N * N =  (27+M)*N*N + M*27` the same as Approach 1 and therefore the CI.
+You may think that the Approach 2 is better at first glance, because filters are only read once and reused for every window. However, the fact is the opposite. 
 
-The main difference is that direct compute is of many individual small GEMMs (which called batched GEMM) rather than a large standard GEMM in approach 1. batched GEMM is memory bound instead of compute bound. 
-
-You may thing that the Approach 2 is better, because filters are only read once and reused for every window. However, the fact is the opposite. 
-In practice implementation on multi-core and GPU, many windows perform the computation in parallel, where each window needs to load filter from the cache. However, the filter is typically big, like 256*256 * sizeof(float)= 256K Byte. While the L1 cache is 32KB L1 i7CPU and  shared memory is 64KB on Pascal GPU. Therefore, filter must go to L2 Cache for every window.
+In practice implementation on multi-core and GPU, many windows perform the computation in parallel, where each window needs to load filter from the cache. However, the filter is typically big, like 256*256 * sizeof(float)= 256K Byte. While the L1 cache is 32KB on i7 CPU and  shared memory is 64KB on Pascal GPU. Therefore, filter must go to L2 Cache for every window.
 
 While in Approach 1, the filter is treated as a matrix and partitioned into blocks whose size are carefully considered to fit the L1 Cache and GPU shared memory. The same partition for the input feature matrix. 
-The current blocks can finish all the computation and then move on to next block. The L1 Cache and shared memory was highly taken advantaged. 
+The current blocks can finish all the computation and then move on to next block. The L1 Cache and shared memory was easily and highly taken advantaged. 
 
-Further more, the data locality of approach 1 is much better than approach 2. The elements in each windows of size 3 * 3 * 3 are not consecutive in memory but strided, both CPU and GPU hate that greatly. While, in approach 2, the transformed feature matrix are data coalescing and especially very GPU friendly.    
+Further more, the data locality of approach 1 is much better than approach 2. The elements in each windows of size 3 * 3 * 3 are not consecutive in memory but strided. Both CPU and GPU hate it. While, in approach 2, the transformed feature matrix are data coalescing and especially very GPU friendly.    
+
+You may image that direct compute is of many individual small GEMMs (which called batched GEMM) rather than a large standard GEMM in approach 1. batched GEMM is memory bound instead of compute bound. 
 
 Therefore, GEMM based approach is much faster than the direct approach even with some memory and computation overhead introduced by im2col. 
         
