@@ -52,7 +52,7 @@ In practice implementation on multi-core and GPU, many windows perform the compu
 While in Approach 1, the filter is treated as a matrix and partitioned into blocks whose size are carefully considered to fit the L1 Cache and GPU shared memory. The same partition for the input feature matrix. 
 The current blocks can finish all the computation and then move on to next block. The L1 Cache and shared memory was easily and highly taken advantaged. 
 
-Further more, the data locality of approach 1 is much better than approach 2. The elements in each windows of size 3 (channel) * 3 (along height) * 3 (along width) are not all consecutive in memory but strided greatly. Both CPU and GPU hate it. While, in approach 2, the transformed feature matrix are data coalesced and especially very GPU friendly.    
+For feature matrix, the data locality of approach 2 is much worse than approach 1. The elements in each windows of size 3 (channel) * 3 (along height) * 3 (along width) are not all consecutive in memory but strided greatly which results in high cache miss. While, in approach 1, the transformed feature matrix are data coalesced and especially very GPU friendly.    
 
 You may imagine that direct compute is of many individual small GEMMs (which called batched GEMM) rather than a large standard GEMM in approach 1. batched GEMM is memory bound instead of compute bound. 
 
