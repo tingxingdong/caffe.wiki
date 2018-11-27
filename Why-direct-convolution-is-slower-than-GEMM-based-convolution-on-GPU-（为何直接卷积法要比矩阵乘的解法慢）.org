@@ -9,20 +9,35 @@ Approach 1: im2Col & GEMM.
 
 Step 1.1: the input image will be patched through into a feature matrix B = (row 3 * 3 * 3) * (col  N * N). The filter matrix "A" keeps the same. 
 Step 1.2: perform the GEMM operation (C = A * transpose (B) )  
-       the filter matrix A:  1 * ( 3 * 3 * 3 ). Here 1 because there is only a single filter matrix. 
-       the feature matrix B:  ( 3 * 3 * 3）* (N*N)
-       the output matrix C: 1 * (N*N) 
 
-Complexity: 
-       flops = 2 * 1 * (3*3*3） * （N*N）  = 54*N*N
+       If a single filter matrix.
+           the filter matrix A:  1 * ( 3 * 3 * 3 ). 
+           the feature matrix B:  ( 3 * 3 * 3）* (N*N)
+           the output matrix C: 1 * (N*N) 
+     
+       If the number of filters is M > 1. 
+            Then the filter matrix is of M * 27.
+            The output C is M * (N*N)   
+
+Complexity of GEMM is super easy to write down (2*M*N*K) : 
+       FLOPs(floating point operations) = 2 * 1 * (3*3*3） * （N*N）  = 54*N*N
        memory access = 3*3*3 + (3*3*3) * (N*N) + N*N = 28*N*N 
- 
+       The computation intensity is defined as (FLOPs/data) = 2.
+
 Approach 2: Direct convolution.
 
-Step 2.1: Take a sliding window of (3 * 3 * 3) in the input image and multiply with a single filter (3 * 3 * 3) , since it is 3RGB channel. 
+Step 2.1: Take a sliding window of (3 * 3 * 3) in the input image and multiply with a single filter (3 * 3 * 3) , since it is 3RGB channel, and to perform an element-wise reduction.
 
-As N is sufficiently large, then there are about N*N such windows. 
+ FLOPs is: 54 = 27 (multiplications) + 27(adds), here 27=3*3*3. 
+ data access = 2 * 3 * 3 * 3 = 54 words. 
  
+Step 2.2：As N is sufficiently large, then there are about N*N exactly such windows.  
+   So total FLOPs = 54*N*N. 
+      Total memory access = 54 * N *N 
+
+The memory access = 1
+ 
+
         
 
  
