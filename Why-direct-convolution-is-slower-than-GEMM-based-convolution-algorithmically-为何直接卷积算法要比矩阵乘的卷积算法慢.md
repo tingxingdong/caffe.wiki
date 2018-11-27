@@ -50,7 +50,7 @@ There are about N * N exactly such windows.
 However, because the FLOPs and data access just scale with N * N, the CI remains the same.
  
 The GEMM based convolution's computational intensity is around ~2*M much higher than direct convolution based approach ~2. 
-Therefore, GEMM based approach is much faster than the direct approach algorithmically. 
+Therefore, GEMM based approach is much faster than the direct approach algorithmically even with some memory and computation overhead introduced by im2col. 
         
 
  
