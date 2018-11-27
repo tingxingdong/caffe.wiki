@@ -41,7 +41,7 @@ Take a sliding window of (3 * 3 * 3) in the input image and multiply with a sing
        If single filter.
            For each window, FLOPs is: 54 = 27 (multiplications) + 27(adds) .
            data access = 3 * 3 * 3 (input window) + 3 * 3 * 3 (filter)  = 54 words.  
-           The CI = 1
+           The CI = 2
 
        Generally, the number of filters M > 1. 
            For each window, FLOPs is 54*M. data access = (M+1)*27. 
