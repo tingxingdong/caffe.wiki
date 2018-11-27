@@ -1,4 +1,4 @@
-_Tingxing Dong is the original author of this article, please quote when you use it in elsewhere._
+_Tingxing Dong is the original author of this article, please quote when you use it in elsewhere （作者原创，转载请注明）._
 
 ===============================================================
 
