@@ -47,7 +47,7 @@ Generally, the number of filters M > 1. There are about N * N such sliding windo
 
 You may think that the Approach 2 is better at first glance, because filters are only read once and reused for every window. However, the fact is the opposite. 
 
-In practice implementation on multi-core and GPU, many windows perform the computation in parallel, where each window needs to load filter from the cache. However, the filter is typically big, like 256*256 * sizeof(float)= 256K Byte. While the L1 cache is 32KB on i7 CPU and  shared memory is 64KB on Pascal GPU. Therefore, filter must go to L2 Cache for every window.
+In practice implementation on multi-core and GPU, many windows perform the computation in parallel, where each window needs to load filter from the cache. However, the middle layers filter in CNN is typically big, like 256*256 * sizeof(float)= 256K Byte. While the L1 cache is 32KB on i7 CPU and  shared memory is 64KB on Pascal GPU. Therefore, filter must go to L2 Cache for every window.
 
 While in Approach 1, the filter is treated as a matrix and partitioned into blocks whose size are carefully considered to fit the L1 Cache and GPU shared memory. The same partition for the input feature matrix. 
 The current blocks can finish all the computation and then move on to next block. The L1 Cache and shared memory was easily and highly taken advantaged. 
