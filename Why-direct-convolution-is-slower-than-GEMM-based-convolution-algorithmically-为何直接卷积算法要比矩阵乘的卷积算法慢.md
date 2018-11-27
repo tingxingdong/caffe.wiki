@@ -38,16 +38,17 @@ FLOPs of Single precision GEMM  is well known as 2 * M * N * K:
 
 Take a sliding window of (3 * 3 * 3) in the input image and multiply with a single filter (3 * 3 * 3), and to perform an element-wise reduction. 
 
-       For each window, FLOPs is: 54 = 27 (multiplications) + 27(adds).
-       data access = 3 * 3 * 3 (input window) + 3 * 3 * 3 (filter)  = 54 words.  
-       The CI = 1
+       If single filter.
+           For each window, FLOPs is: 54 = 27 (multiplications) + 27(adds) .
+           data access = 3 * 3 * 3 (input window) + 3 * 3 * 3 (filter)  = 54 words.  
+           The CI = 1
 
        Generally, the number of filters M > 1. 
-       For each window, FLOPs is M*54. data access = (M+1)*27. 
-       Then CI= 2*M/M+1 = ~2 
+           For each window, FLOPs is 54*M. data access = (M+1)*27. 
+           Then CI= 2*M/M+1 = ~2
 
-There are about N * N exactly such windows.  
-However, because the FLOPs and data access just scale with N * N, the CI remains the same.
+There are about N * N exactly such windows. The total flops is `54*M*N*N`, exactly the same as Approach 1.
+However, because both the FLOPs and data access scale with N * N, the CI remains the same. 
  
 The GEMM based convolution's computational intensity is around ~2*M much higher than direct convolution based approach ~2. 
 Therefore, GEMM based approach is much faster than the direct approach algorithmically even with some memory and computation overhead introduced by im2col. 
